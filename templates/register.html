@@ -1,0 +1,853 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartWelcome Registration</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #eef4ee;
+            margin: 0;
+            padding: 25px 15px;
+        }
+
+        .container {
+            max-width: 470px;
+            margin: 30px auto;
+            background: #fff;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px #0001;
+        }
+
+        h2 {
+            text-align: center;
+            color: #164d30;
+            margin-top: 0;
+        }
+
+        input:not([type="checkbox"]),
+        select,
+        button {
+            width: 100%;
+            padding: 13px;
+            margin: 9px 0;
+            border: 1px solid #ddd;
+            border-radius: 7px;
+            font-size: 15px;
+        }
+
+        button {
+            background: #176b3a;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+        }
+
+        .secondary {
+            background: #68766d;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        #message {
+            text-align: center;
+            margin-top: 15px;
+            color: #176b3a;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+
+        #message.error {
+            color: #b3261e;
+        }
+
+        label {
+            font-size: 14px;
+            display: block;
+            margin-top: 12px;
+        }
+
+        .photo-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .photo-grid img {
+            width: 100%;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 8px;
+            background: #edf0ed;
+        }
+
+        .section-title {
+            color: #164d30;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+
+        .hint {
+            font-size: 12px;
+            color: #666;
+            line-height: 1.5;
+        }
+
+        .consent-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 9px;
+            margin-top: 15px;
+            line-height: 1.5;
+        }
+
+        .consent-row input {
+            margin-top: 3px;
+            flex: 0 0 auto;
+        }
+
+        .consent-row label {
+            margin: 0;
+        }
+
+        .number-box {
+            padding: 12px;
+            border-radius: 8px;
+            background: #edf7ef;
+            color: #164d30;
+            font-size: 14px;
+            overflow-wrap: anywhere;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>Welcome Home!</h2>
+
+    <p style="text-align:center">
+        Please enter your mobile number to register your visit.
+    </p>
+
+    <!-- PHONE NUMBER SECTION -->
+    <section id="phoneSection">
+
+        <label for="phone">Mobile number</label>
+
+        <input
+            type="tel"
+            id="phone"
+            placeholder="9876543210 or +91 9876543210"
+            maxlength="16"
+            autocomplete="tel"
+            required
+        >
+
+        <button type="button" id="continueBtn">
+            Continue
+        </button>
+
+        <p class="hint">
+            Enter your Indian mobile number. This development version
+            does not use OTP verification.
+        </p>
+
+    </section>
+
+
+    <!-- VISITOR IDENTIFICATION SECTION -->
+    <section id="identifiedSection" class="hidden">
+
+        <div class="number-box" id="identifiedLabel"></div>
+
+        <button
+            type="button"
+            id="changeNumberBtn"
+            class="secondary"
+        >
+            Use a different number
+        </button>
+
+    </section>
+
+
+    <!-- VISITOR REGISTRATION FORM -->
+    <form id="guestForm" class="hidden">
+
+        <!-- NEW VISITOR -->
+        <div id="newGuest" class="hidden">
+
+            <div class="section-title">Your Details</div>
+
+            <input
+                type="text"
+                name="name"
+                id="name"
+                placeholder="Enter your name"
+                maxlength="80"
+                autocomplete="name"
+            >
+
+            <select name="person_type" id="person_type">
+                <option value="guest">Guest</option>
+                <option value="family">Family Member</option>
+            </select>
+
+            <div class="section-title">Upload Your Photos</div>
+
+            <input
+                type="file"
+                name="photos"
+                id="photos"
+                accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                multiple
+            >
+
+            <p class="hint">
+                Select up to 5 photos. JPG, PNG and WEBP are supported.
+                Each photo must be 5 MB or smaller.
+            </p>
+
+            <div id="newPhotoPreview" class="photo-grid"></div>
+
+        </div>
+
+
+        <!-- RETURNING VISITOR -->
+        <div id="returningGuest" class="hidden">
+
+            <h3 id="returningName"></h3>
+
+            <p style="text-align:center">
+                Your saved photos are shown below.
+            </p>
+
+            <div id="previousPhotos" class="photo-grid"></div>
+
+            <div id="noSavedPhotos" class="hint hidden">
+                No previously consented photos are available.
+                Please upload at least one photo for this visit.
+            </div>
+
+            <div class="section-title">
+                Add New Photos (Optional)
+            </div>
+
+            <input
+                type="file"
+                id="returningPhotos"
+                accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                multiple
+            >
+
+            <p class="hint">
+                A profile can store up to 5 photos in total.
+                Existing photos are preserved.
+            </p>
+
+            <div id="returningPhotoPreview" class="photo-grid"></div>
+
+        </div>
+
+
+        <!-- PHOTO CONSENT -->
+        <div class="consent-row">
+
+            <input
+                type="checkbox"
+                id="photoConsent"
+                required
+            >
+
+            <label for="photoConsent">
+                I consent to storing and displaying my saved and/or
+                newly uploaded photos on the household TVs for this
+                visit. I understand I can request photo or profile deletion.
+            </label>
+
+        </div>
+
+
+        <button type="submit" id="submitBtn">
+            Register Visit
+        </button>
+
+    </form>
+
+
+    <div id="message" role="status" aria-live="polite"></div>
+
+</div>
+
+
+<script>
+
+    const form = document.getElementById("guestForm");
+
+    const phoneInput = document.getElementById("phone");
+
+    const continueBtn = document.getElementById("continueBtn");
+
+    const submitBtn = document.getElementById("submitBtn");
+
+    const message = document.getElementById("message");
+
+    const newGuest = document.getElementById("newGuest");
+
+    const returningGuest = document.getElementById("returningGuest");
+
+    const photosInput = document.getElementById("photos");
+
+    const returningPhotosInput =
+        document.getElementById("returningPhotos");
+
+
+    let visitorPhone = "";
+
+    let returning = false;
+
+    let savedPhotoCount = 0;
+
+
+    // ----------------------------------
+    // SHOW MESSAGE
+    // ----------------------------------
+
+    function showMessage(text, isError = false) {
+
+        message.textContent = text;
+
+        message.classList.toggle("error", isError);
+
+    }
+
+
+    // ----------------------------------
+    // NORMALIZE INDIAN PHONE NUMBER
+    // ----------------------------------
+
+    function normalizeIndianPhone(value) {
+
+        let compact = value.trim().replace(/[\s-]/g, "");
+
+        if (/^[6-9]\d{9}$/.test(compact)) {
+
+            compact = "+91" + compact;
+
+        } else if (/^91[6-9]\d{9}$/.test(compact)) {
+
+            compact = "+" + compact;
+
+        }
+
+        if (!/^\+91[6-9]\d{9}$/.test(compact)) {
+
+            throw new Error(
+                "Enter a valid 10-digit Indian mobile number beginning with 6, 7, 8 or 9."
+            );
+
+        }
+
+        return compact;
+
+    }
+
+
+    // ----------------------------------
+    // RESET REGISTRATION FLOW
+    // ----------------------------------
+
+    function resetFlow() {
+
+        visitorPhone = "";
+
+        returning = false;
+
+        savedPhotoCount = 0;
+
+        form.reset();
+
+        phoneInput.value = "";
+
+        document.getElementById("phoneSection")
+            .classList.remove("hidden");
+
+        document.getElementById("identifiedSection")
+            .classList.add("hidden");
+
+        form.classList.add("hidden");
+
+        newGuest.classList.add("hidden");
+
+        returningGuest.classList.add("hidden");
+
+        document.getElementById("newPhotoPreview").innerHTML = "";
+
+        document.getElementById("returningPhotoPreview").innerHTML = "";
+
+        document.getElementById("previousPhotos").innerHTML = "";
+
+        document.getElementById("noSavedPhotos").classList.add("hidden");
+
+        continueBtn.disabled = false;
+
+        submitBtn.disabled = false;
+
+        showMessage("");
+
+    }
+
+
+    // ----------------------------------
+    // VALIDATE PHOTO SELECTION
+    // ----------------------------------
+
+    function validatePhotoSelection(input, previewContainer) {
+
+        previewContainer.innerHTML = "";
+
+        const files = Array.from(input.files || []);
+
+        if (files.length > 5) {
+
+            input.value = "";
+
+            showMessage(
+                "You can select a maximum of 5 new photos.",
+                true
+            );
+
+            return false;
+
+        }
+
+        for (const file of files) {
+
+            const extension =
+                (file.name.split(".").pop() || "").toLowerCase();
+
+            if (!["jpg", "jpeg", "png", "webp"].includes(extension)) {
+
+                input.value = "";
+
+                previewContainer.innerHTML = "";
+
+                showMessage(
+                    "Only JPG, PNG and WEBP files are supported.",
+                    true
+                );
+
+                return false;
+
+            }
+
+            if (file.size > 5 * 1024 * 1024) {
+
+                input.value = "";
+
+                previewContainer.innerHTML = "";
+
+                showMessage(
+                    "Each photo must be 5 MB or smaller.",
+                    true
+                );
+
+                return false;
+
+            }
+
+            const image = document.createElement("img");
+
+            const objectUrl = URL.createObjectURL(file);
+
+            image.src = objectUrl;
+
+            image.alt = "Selected photo preview";
+
+            image.onload = () => URL.revokeObjectURL(objectUrl);
+
+            image.onerror = () => URL.revokeObjectURL(objectUrl);
+
+            previewContainer.appendChild(image);
+
+        }
+
+        showMessage("");
+
+        return true;
+
+    }
+
+
+    photosInput.addEventListener("change", () => {
+
+        validatePhotoSelection(
+            photosInput,
+            document.getElementById("newPhotoPreview")
+        );
+
+    });
+
+
+    returningPhotosInput.addEventListener("change", () => {
+
+        validatePhotoSelection(
+            returningPhotosInput,
+            document.getElementById("returningPhotoPreview")
+        );
+
+    });
+
+
+    // ----------------------------------
+    // LOAD EXISTING VISITOR
+    // ----------------------------------
+
+    async function loadVisitorProfile(phone) {
+
+        const response = await fetch(
+            `/api/guests/lookup?phone=${encodeURIComponent(phone)}`,
+            {
+                method: "GET",
+                cache: "no-store"
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.error || "Unable to load visitor details."
+            );
+
+        }
+
+        document.getElementById("phoneSection")
+            .classList.add("hidden");
+
+        document.getElementById("identifiedSection")
+            .classList.remove("hidden");
+
+        document.getElementById("identifiedLabel").textContent =
+            `Mobile number entered: ${phone}`;
+
+        form.classList.remove("hidden");
+
+        newGuest.classList.add("hidden");
+
+        returningGuest.classList.add("hidden");
+
+
+        // RETURNING VISITOR
+
+        if (data.found) {
+
+            returning = true;
+
+            const guest = data.guest || {};
+
+            const savedPhotos = Array.isArray(guest.photos)
+                ? guest.photos
+                : (guest.photo_url ? [guest.photo_url] : []);
+
+            savedPhotoCount = savedPhotos.length;
+
+            document.getElementById("returningName").textContent =
+                `Welcome back, ${guest.name || "Visitor"}!`;
+
+            const previousPhotos =
+                document.getElementById("previousPhotos");
+
+            previousPhotos.innerHTML = "";
+
+            savedPhotos.forEach((photoUrl) => {
+
+                const image = document.createElement("img");
+
+                image.src = photoUrl;
+
+                image.alt = "Previously saved visitor photo";
+
+                previousPhotos.appendChild(image);
+
+            });
+
+            document.getElementById("noSavedPhotos")
+                .classList.toggle("hidden", savedPhotoCount > 0);
+
+            returningGuest.classList.remove("hidden");
+
+            showMessage("Welcome back! Please confirm your details and consent.");
+
+        }
+
+
+        // NEW VISITOR
+
+        else {
+
+            returning = false;
+
+            savedPhotoCount = 0;
+
+            newGuest.classList.remove("hidden");
+
+            showMessage("New visitor detected. Please enter your details.");
+
+        }
+
+    }
+
+
+    // ----------------------------------
+    // CONTINUE BUTTON
+    // ----------------------------------
+
+    continueBtn.addEventListener("click", async () => {
+
+        continueBtn.disabled = true;
+
+        try {
+
+            visitorPhone = normalizeIndianPhone(phoneInput.value);
+
+            showMessage("Checking visitor details...");
+
+            await loadVisitorProfile(visitorPhone);
+
+        } catch (error) {
+
+            console.error("Visitor lookup error:", error);
+
+            showMessage(
+                error.message || "Unable to check visitor details.",
+                true
+            );
+
+        } finally {
+
+            continueBtn.disabled = false;
+
+        }
+
+    });
+
+
+    // ----------------------------------
+    // CHANGE PHONE NUMBER
+    // ----------------------------------
+
+    document.getElementById("changeNumberBtn")
+        .addEventListener("click", resetFlow);
+
+
+    // ----------------------------------
+    // REGISTER VISIT
+    // ----------------------------------
+
+    form.addEventListener("submit", async (event) => {
+
+        event.preventDefault();
+
+        if (!visitorPhone) {
+
+            showMessage(
+                "Please enter your mobile number first.",
+                true
+            );
+
+            return;
+
+        }
+
+        if (!document.getElementById("photoConsent").checked) {
+
+            showMessage(
+                "Please accept photo display consent for this visit.",
+                true
+            );
+
+            return;
+
+        }
+
+
+        const formData = new FormData();
+
+        // Phone number is now submitted directly.
+        formData.append("phone", visitorPhone);
+
+        formData.append("photo_consent", "true");
+
+
+        let selectedPhotos = [];
+
+
+        // NEW VISITOR
+
+        if (!returning) {
+
+            const name =
+                document.getElementById("name").value.trim();
+
+            const personType =
+                document.getElementById("person_type").value;
+
+            selectedPhotos = Array.from(photosInput.files || []);
+
+
+            if (!name) {
+
+                showMessage("Please enter your name.", true);
+
+                return;
+
+            }
+
+            if (selectedPhotos.length === 0) {
+
+                showMessage(
+                    "Please upload at least one photo.",
+                    true
+                );
+
+                return;
+
+            }
+
+            if (selectedPhotos.length > 5) {
+
+                showMessage(
+                    "You can upload a maximum of 5 photos.",
+                    true
+                );
+
+                return;
+
+            }
+
+            formData.append("name", name);
+
+            formData.append("person_type", personType);
+
+        }
+
+
+        // RETURNING VISITOR
+
+        else {
+
+            selectedPhotos = Array.from(
+                returningPhotosInput.files || []
+            );
+
+            if (savedPhotoCount + selectedPhotos.length === 0) {
+
+                showMessage(
+                    "Please upload at least one photo for your profile.",
+                    true
+                );
+
+                return;
+
+            }
+
+            if (savedPhotoCount + selectedPhotos.length > 5) {
+
+                showMessage(
+                    `Your profile can store 5 photos in total. You already have ${savedPhotoCount}.`,
+                    true
+                );
+
+                return;
+
+            }
+
+        }
+
+
+        // ADD SELECTED PHOTOS
+
+        selectedPhotos.forEach((photo) => {
+
+            formData.append("photos", photo);
+
+        });
+
+
+        submitBtn.disabled = true;
+
+        showMessage("Registering your visit...");
+
+
+        try {
+
+            const response = await fetch(
+                "/api/guests/register",
+                {
+                    method: "POST",
+                    body: formData
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+
+                throw new Error(
+                    data.error || "Registration failed."
+                );
+
+            }
+
+            showMessage(
+                `${data.message} Welcome to our home!`
+            );
+
+            setTimeout(() => {
+
+                resetFlow();
+
+            }, 2500);
+
+
+        } catch (error) {
+
+            console.error("Registration error:", error);
+
+            showMessage(
+                error.message || "Registration failed. Please try again.",
+                true
+            );
+
+        } finally {
+
+            submitBtn.disabled = false;
+
+        }
+
+    });
+
+</script>
+
+</body>
+</html>
