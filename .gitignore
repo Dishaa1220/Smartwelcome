@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*.log
+uploads/*
+!uploads/.gitkeep
+secrets/
+*service-account*.json
+firebase-adminsdk-*.json
+parking_qr.png
+static/floor_backgrounds/*
+!static/floor_backgrounds/.gitkeep
