@@ -1,0 +1,626 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SmartWelcome - TV Display</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            width: 100%;
+            font-family: Arial, sans-serif;
+            color: white;
+
+            background:
+                linear-gradient(rgba(0, 35, 10, 0.65),
+                                rgba(0, 20, 5, 0.75)),
+                linear-gradient(135deg, #064d18, #001d08);
+
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+
+            transition: background-image 0.8s ease-in-out;
+            overflow: hidden;
+        }
+
+        .floor-label {
+            position: absolute;
+            top: 30px;
+            right: 35px;
+            padding: 14px 25px;
+            background: rgba(0, 0, 0, 0.45);
+            border-radius: 30px;
+            font-size: 22px;
+        }
+
+        .content {
+            width: 90%;
+            max-width: 1100px;
+            padding: 30px;
+            text-shadow: 2px 3px 8px rgba(0, 0, 0, 0.7);
+        }
+
+        h1 {
+            font-size: 52px;
+            margin-bottom: 35px;
+        }
+
+        h2 {
+            font-size: 42px;
+            margin-bottom: 20px;
+        }
+
+        p {
+            font-size: 25px;
+            line-height: 1.5;
+        }
+
+        #guestPhoto {
+            display: none;
+            width: 300px;
+            height: 300px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 7px solid white;
+            margin: 15px auto 30px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.5);
+            opacity: 1;
+            transition: opacity 0.5s ease;
+        }
+
+        #guestSection {
+            display: none;
+        }
+
+        #mainSection {
+            display: none;
+        }
+
+        .photo-count {
+            font-size: 18px;
+            margin-top: 12px;
+            opacity: 0.9;
+        }
+
+        #queueNotice {
+            display: none;
+            position: fixed;
+            left: 50%;
+            bottom: 28px;
+            transform: translateX(-50%);
+            z-index: 20;
+            width: min(90vw, 620px);
+            padding: 16px 24px;
+            border: 1px solid rgba(255,255,255,0.35);
+            border-radius: 18px;
+            background: rgba(8, 35, 15, 0.92);
+            box-shadow: 0 8px 28px rgba(0,0,0,0.4);
+            font-size: 22px;
+            line-height: 1.35;
+            text-align: center;
+            backdrop-filter: blur(8px);
+        }
+
+        #queueNotice strong {
+            color: #ffe08a;
+        }
+
+        @media (max-width: 800px) {
+            h1 {
+                font-size: 36px;
+            }
+
+            h2 {
+                font-size: 30px;
+            }
+
+            p {
+                font-size: 20px;
+            }
+
+            #guestPhoto {
+                width: 190px;
+                height: 190px;
+            }
+
+            #queueNotice {
+                bottom: 14px;
+                padding: 12px 16px;
+                font-size: 17px;
+            }
+
+            .floor-label {
+                font-size: 17px;
+                top: 15px;
+                right: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body data-floor="{{ floor }}">
+
+    <div class="floor-label">
+        {{ floor|capitalize }} Floor
+    </div>
+
+    <div id="queueNotice" role="status" aria-live="polite"></div>
+
+    <div class="content">
+
+        <!-- Main floor screen -->
+        <div id="mainSection">
+            <h1 id="mainTitle">Welcome to Our Home!</h1>
+
+            <h2 id="quoteText">Welcome!</h2>
+
+            <p id="mainMessage">
+                Wishing you a wonderful day!
+            </p>
+        </div>
+
+        <!-- Guest welcome screen -->
+        <div id="guestSection">
+
+            <h1 id="guestTitle">Welcome to Our Home!</h1>
+
+            <img
+                id="guestPhoto"
+                src=""
+                alt="Guest Photo"
+            >
+
+            <h2 id="guestName"></h2>
+
+            <p id="welcomeMessage">
+                We are happy to have you with us!
+            </p>
+
+            <div id="photoCount" class="photo-count"></div>
+
+        </div>
+
+    </div>
+
+
+    <script>
+
+        // ------------------------------------
+        // CONFIGURATION
+        // ------------------------------------
+
+        const PHOTO_INTERVAL = 5000;
+
+
+        // ------------------------------------
+        // FLOOR CONFIGURATION
+        // ------------------------------------
+
+        const floor = document.body.dataset.floor.toLowerCase();
+
+        const floorContent = {
+
+            ground: [
+                {
+                    image: "/static/images/ground-1.jpg",
+                    quote: "Grow through what you go through."
+                },
+                {
+                    image: "/static/images/ground-2.jpg",
+                    quote: "Small steps every day lead to beautiful journeys."
+                }
+            ],
+
+            first: [
+                {
+                    image: "/static/images/first-1.jpg",
+                    quote: "Every sunrise brings a new opportunity."
+                },
+                {
+                    image: "/static/images/first-2.jpg",
+                    quote: "Dream big, stay focused, keep moving forward."
+                }
+            ],
+
+            second: [
+                {
+                    image: "/static/images/second-1.jpg",
+                    quote: "Peace begins with a grateful heart."
+                },
+                {
+                    image: "/static/images/second-2.jpg",
+                    quote: "Find joy in the little things."
+                }
+            ]
+
+        };
+
+
+        // ------------------------------------
+        // STATE VARIABLES
+        // ------------------------------------
+
+        let currentGuestKey = null;
+        let expiryTimer = null;
+        let isShowingGuest = false;
+        let mainScreenInitialized = false;
+        let lastMainIndex = -1;
+
+        let slideshowPhotos = [];
+        let slideshowTimer = null;
+
+        let items = floorContent[floor] || [
+            { image: "", quote: "Every day is a fresh beginning." }
+        ];
+        let floorSettings = {
+            title: "Welcome to Our Home!",
+            main_message: "Wishing you a wonderful day!",
+            guest_message: "We are happy to have you with us!"
+        };
+
+
+        // ------------------------------------
+        // FLOOR BACKGROUND SELECTION
+        // ------------------------------------
+
+        function getNextMainContent() {
+
+            if (items.length === 1) {
+                lastMainIndex = 0;
+                return items[0];
+            }
+
+            lastMainIndex =
+                (lastMainIndex + 1) % items.length;
+
+            return items[lastMainIndex];
+        }
+
+
+        // ------------------------------------
+        // STOP SLIDESHOW
+        // ------------------------------------
+
+        function stopSlideshow() {
+
+            if (slideshowTimer) {
+                clearInterval(slideshowTimer);
+                slideshowTimer = null;
+            }
+
+            slideshowPhotos = [];
+        }
+
+
+        // ------------------------------------
+        // DISPLAY PHOTO
+        // ------------------------------------
+
+        function showPhoto(index) {
+
+            if (!slideshowPhotos.length) {
+                return;
+            }
+
+            const photo =
+                document.getElementById("guestPhoto");
+
+            photo.style.opacity = "0";
+
+            setTimeout(function() {
+
+                photo.src = slideshowPhotos[index];
+
+                photo.onload = function() {
+                    photo.style.opacity = "1";
+                };
+
+            }, 300);
+
+            document.getElementById("photoCount")
+                .textContent =
+                "Photo " + (index + 1) +
+                " of " + slideshowPhotos.length;
+        }
+
+
+        // ------------------------------------
+        // SYNCHRONIZED SLIDESHOW
+        // ------------------------------------
+
+        function updateSlideshow(startedAt) {
+
+            if (!slideshowPhotos.length) {
+                return;
+            }
+
+            const elapsedSeconds =
+                (Date.now() / 1000) - startedAt;
+
+            const currentIndex =
+                Math.floor(elapsedSeconds / 5) %
+                slideshowPhotos.length;
+
+            const photo =
+                document.getElementById("guestPhoto");
+
+            const expectedPhoto =
+                slideshowPhotos[currentIndex];
+
+            if (
+                photo.dataset.currentPhoto !== expectedPhoto
+            ) {
+                photo.dataset.currentPhoto = expectedPhoto;
+                showPhoto(currentIndex);
+            }
+
+        }
+
+
+        // ------------------------------------
+        // SHOW FLOOR MAIN SCREEN
+        // ------------------------------------
+
+        function showMainScreen() {
+
+            if (
+                mainScreenInitialized &&
+                !isShowingGuest
+            ) {
+                return;
+            }
+
+            stopSlideshow();
+
+            isShowingGuest = false;
+            mainScreenInitialized = true;
+            currentGuestKey = null;
+
+            if (expiryTimer) {
+                clearTimeout(expiryTimer);
+                expiryTimer = null;
+            }
+
+            const item = getNextMainContent();
+
+            if (item.image) {
+
+                document.body.style.backgroundImage =
+                    "linear-gradient(rgba(0, 25, 5, 0.55), rgba(0, 20, 5, 0.70)), url('" +
+                    item.image +
+                    "')";
+            }
+
+            document.getElementById("mainSection")
+                .style.display = "block";
+
+            document.getElementById("guestSection")
+                .style.display = "none";
+
+            document.getElementById("quoteText")
+                .textContent = item.quote;
+
+            document.getElementById("mainTitle").textContent = floorSettings.title;
+            document.getElementById("mainMessage").textContent = floorSettings.main_message;
+        }
+
+
+        // ------------------------------------
+        // SHOW WAITING-GUEST NOTIFICATION
+        // ------------------------------------
+
+        function updateQueueNotice(data) {
+            const notice = document.getElementById("queueNotice");
+            const waitingCount = Number(data.waiting_count || 0);
+
+            if (waitingCount > 0) {
+                notice.innerHTML =
+                    '<strong>New guest waiting</strong><br>' +
+                    waitingCount + (waitingCount === 1
+                        ? ' guest is waiting for their welcome.'
+                        : ' guests are waiting for their welcome.');
+                notice.style.display = "block";
+            } else {
+                notice.textContent = "";
+                notice.style.display = "none";
+            }
+        }
+
+
+        // ------------------------------------
+        // SHOW GUEST DETAILS
+        // ------------------------------------
+
+        function displayGuest(data) {
+            updateQueueNotice(data);
+
+            if (!data.active) {
+                showMainScreen();
+                return;
+            }
+
+            const photos =
+                Array.isArray(data.photos) && data.photos.length
+                    ? data.photos
+                    : (data.photo_url ? [data.photo_url] : []);
+
+            if (!photos.length) {
+                showMainScreen();
+                return;
+            }
+
+            const startedAt =
+                Number(data.slideshow_started_at_ts) ||
+                Number(data.expires_at_ts) - 300;
+
+            const guestKey =
+                data.name + "|" +
+                photos.join("|") + "|" +
+                data.expires_at_ts + "|" +
+                startedAt;
+
+
+            // Same guest: keep current synchronized slideshow
+            if (
+                isShowingGuest &&
+                currentGuestKey === guestKey
+            ) {
+                updateSlideshow(startedAt);
+                return;
+            }
+
+            stopSlideshow();
+
+            isShowingGuest = true;
+            mainScreenInitialized = true;
+            currentGuestKey = guestKey;
+
+            if (expiryTimer) {
+                clearTimeout(expiryTimer);
+            }
+
+            slideshowPhotos = photos;
+
+            document.getElementById("mainSection")
+                .style.display = "none";
+
+            document.getElementById("guestSection")
+                .style.display = "block";
+
+            const photo =
+                document.getElementById("guestPhoto");
+
+            photo.style.display = "block";
+            photo.dataset.currentPhoto = "";
+
+            document.getElementById("guestTitle").textContent = floorSettings.title;
+            document.getElementById("guestName").textContent = "Welcome, " + data.name + "!";
+            document.getElementById("welcomeMessage").textContent = floorSettings.guest_message;
+
+            document.body.style.backgroundImage =
+                "linear-gradient(rgba(0, 35, 10, 0.70), rgba(0, 15, 5, 0.80)), linear-gradient(135deg, #064d18, #001d08)";
+
+            // Synchronize all TVs using shared timestamp
+            updateSlideshow(startedAt);
+
+            // Refresh the slideshow position every 500 ms.
+            // This keeps all TVs synchronized.
+            slideshowTimer = setInterval(function() {
+                updateSlideshow(startedAt);
+            }, 500);
+
+            const remainingTime =
+                (data.expires_at_ts * 1000) - Date.now();
+
+            if (remainingTime <= 0) {
+                loadGuest();
+                return;
+            }
+
+            expiryTimer = setTimeout(function() {
+                loadGuest();
+            }, remainingTime + 1000);
+
+        }
+
+
+        // ------------------------------------
+        // GET CURRENT GUEST FROM BACKEND
+        // ------------------------------------
+
+        async function loadGuest() {
+
+            try {
+
+                const response = await fetch(
+                    "/api/tv/current",
+                    {
+                        cache: "no-store"
+                    }
+                );
+
+                if (!response.ok) {
+                    throw new Error(
+                        "Unable to fetch guest details"
+                    );
+                }
+
+                const data = await response.json();
+
+                displayGuest(data);
+
+            } catch (error) {
+
+                console.error(
+                    "TV loading error:",
+                    error
+                );
+
+            }
+
+        }
+
+
+        // ------------------------------------
+        // LOAD FLOOR SETTINGS FROM ADMIN PANEL
+        // ------------------------------------
+
+        async function loadFloorSettings() {
+            try {
+                const response = await fetch("/api/tv/settings/" + encodeURIComponent(floor), { cache: "no-store" });
+                if (!response.ok) throw new Error("Unable to load floor settings");
+                const settings = await response.json();
+                if (Array.isArray(settings.items) && settings.items.length) {
+                    items = settings.items;
+                    lastMainIndex = -1;
+                }
+                floorSettings = {
+                    title: settings.title || floorSettings.title,
+                    main_message: settings.main_message || floorSettings.main_message,
+                    guest_message: settings.guest_message || floorSettings.guest_message
+                };
+                document.getElementById("mainTitle").textContent = floorSettings.title;
+                document.getElementById("guestTitle").textContent = floorSettings.title;
+                document.getElementById("welcomeMessage").textContent = floorSettings.guest_message;
+                if (!isShowingGuest) {
+                    mainScreenInitialized = false;
+                    showMainScreen();
+                }
+            } catch (error) {
+                console.warn("Using built-in floor display settings:", error);
+            }
+        }
+
+        // ------------------------------------
+        // START TV DISPLAY
+        // ------------------------------------
+
+        async function startDisplay() {
+            await loadFloorSettings();
+            await loadGuest();
+        }
+        startDisplay();
+
+        // Keep all TVs responsive to new visits and admin setting changes.
+        setInterval(loadGuest, 2000);
+        setInterval(loadFloorSettings, 60000);
+
+    </script>
+
+</body>
+</html>
