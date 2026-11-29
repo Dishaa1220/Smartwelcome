@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SmartWelcome Admin Login</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:linear-gradient(135deg,#092d18,#174f32);font-family:Arial,sans-serif;color:#173321;padding:20px}
+    .login{width:min(420px,100%);background:#fff;border-radius:18px;padding:34px;box-shadow:0 18px 50px #001b0d66}.brand{font-size:13px;letter-spacing:2px;color:#578267;font-weight:bold}.login h1{margin:10px 0 6px;font-size:27px}.muted{color:#6b7d70;font-size:14px;line-height:1.5}label{display:block;font-weight:600;margin:18px 0 7px}input{width:100%;padding:13px;border:1px solid #ccd8cf;border-radius:9px;font-size:15px}button{width:100%;margin-top:24px;padding:14px;border:0;border-radius:9px;background:#14532d;color:white;font-weight:bold;font-size:15px;cursor:pointer}.error{background:#fff0ef;color:#a12d26;padding:10px;border-radius:8px;margin-top:16px;font-size:14px}
+  </style>
+</head>
+<body>
+  <main class="login">
+    <div class="brand">SMARTWELCOME</div><h1>Admin Sign In</h1>
+    <p class="muted">Sign in to manage visitor profiles, family members, visit history and TV displays.</p>
+    {% if error %}<div class="error">{{ error }}</div>{% endif %}
+    <form method="post" action="{{ url_for('admin.login') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label for="username">Username</label><input id="username" name="username" autocomplete="username" required maxlength="80">
+      <label for="password">Password</label><input id="password" type="password" name="password" autocomplete="current-password" required>
+      <button type="submit">Sign In</button>
+    </form>
+  </main>
+</body>
+</html>
