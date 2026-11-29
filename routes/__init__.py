@@ -1,0 +1,1 @@
+"""SmartWelcome route blueprints."""
